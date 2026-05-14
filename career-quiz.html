@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Discovery Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --accent: #7c6af7;
+    --accent2: #f7c26a;
+    --accent3: #6af7c2;
+    --text: #eeeef5;
+    --muted: #8888aa;
+    --border: #2a2a3d;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 20%, rgba(124,106,247,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(106,247,194,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 70% 10%, rgba(247,194,106,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 720px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── INTRO SCREEN ── */
+  .intro {
+    text-align: center;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .intro .badge {
+    display: inline-block;
+    background: rgba(124,106,247,0.15);
+    border: 1px solid rgba(124,106,247,0.3);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 24px;
+  }
+
+  .intro h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #eeeef5 0%, #a09af7 50%, #6af7c2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .intro p {
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.7;
+    max-width: 520px;
+    margin: 0 auto 36px;
+    font-weight: 300;
+  }
+
+  .intro p strong { color: var(--text); font-weight: 500; }
+
+  .btn-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 16px 36px;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 40px rgba(124,106,247,0.35);
+  }
+
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 50px rgba(124,106,247,0.5); }
+
+  .intro-meta {
+    margin-top: 24px;
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .intro-meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* ── QUIZ SCREEN ── */
+  .quiz { display: none; }
+
+  .progress-bar-wrap {
+    background: var(--surface2);
+    border-radius: 999px;
+    height: 6px;
+    margin-bottom: 36px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 999px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .q-tag {
+    background: rgba(247,194,106,0.12);
+    border: 1px solid rgba(247,194,106,0.25);
+    color: var(--accent2);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 28px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .q-text {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.05rem, 3vw, 1.35rem);
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 24px;
+    color: var(--text);
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    text-align: left;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .option-btn:hover {
+    border-color: var(--accent);
+    background: rgba(124,106,247,0.08);
+    transform: translateX(4px);
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: rgba(124,106,247,0.14);
+  }
+
+  .option-btn .opt-letter {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(124,106,247,0.2);
+    border: 1px solid rgba(124,106,247,0.3);
+    color: var(--accent);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .option-btn.selected .opt-letter {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .btn-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+
+  .btn-back {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+  }
+
+  .btn-back:hover { border-color: var(--muted); color: var(--text); }
+
+  .btn-next {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(124,106,247,0.35);
+    margin-left: auto;
+  }
+
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,106,247,0.5); }
+  .btn-next:disabled { opacity: 0.4; pointer-events: none; }
+
+  /* ── RESULT SCREEN ── */
+  .result { display: none; animation: fadeUp 0.6s ease both; }
+
+  .result-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .result-header .emoji { font-size: 56px; margin-bottom: 12px; display: block; }
+
+  .result-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #eeeef5, #a09af7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .result-header .archetype {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-bottom: 12px;
+  }
+
+  .result-header p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 560px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  .result-header p strong { color: var(--text); font-weight: 500; }
+
+  .careers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 520px) { .careers-grid { grid-template-columns: 1fr; } }
+
+  .career-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .career-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .career-card .cc-icon { font-size: 28px; margin-bottom: 10px; display: block; }
+
+  .career-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .career-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .career-card .fit-tag {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(106,247,194,0.1);
+    border: 1px solid rgba(106,247,194,0.25);
+    color: var(--accent3);
+  }
+
+  .traits-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+
+  .traits-section h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .trait-bars { display: flex; flex-direction: column; gap: 10px; }
+
+  .trait-row { display: flex; align-items: center; gap: 12px; }
+
+  .trait-label { font-size: 13px; color: var(--text); width: 130px; flex-shrink: 0; }
+
+  .trait-bar-bg {
+    flex: 1;
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .trait-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 1s cubic-bezier(.4,0,.2,1);
+  }
+
+  .trait-pct { font-size: 12px; color: var(--muted); width: 36px; text-align: right; }
+
+  .warning-box {
+    background: rgba(247,194,106,0.07);
+    border: 1px solid rgba(247,194,106,0.2);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .warning-box strong { color: var(--accent2); }
+
+  .retake-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .retake-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- INTRO -->
+  <div class="intro" id="introScreen">
+    <div class="badge">🇮🇳 For Science Stream Students</div>
+    <h1>What Career Is Actually Made For You?</h1>
+    <p>Not just what's popular. Not what your relatives suggest.<br>
+    <strong>What genuinely fits your mind, your energy, and your personality.</strong><br>
+    Answer honestly — there are no right or wrong answers.</p>
+    <button class="btn-start" onclick="startQuiz()">
+      Start the Quiz &rarr;
+    </button>
+    <div class="intro-meta">
+      <span>⏱ ~5 minutes</span>
+      <span>✦ 15 questions</span>
+      <span>🎯 Personalised result</span>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="quiz" id="quizScreen">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar" style="width: 0%"></div>
+    </div>
+    <div class="q-meta">
+      <span id="qCounter">Question 1 of 15</span>
+      <span class="q-tag" id="qTag">Thinking Style</span>
+    </div>
+    <div class="q-card" id="qCard">
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsContainer"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-nav btn-back" id="btnBack" onclick="prevQ()">← Back</button>
+      <button class="btn-nav btn-next" id="btnNext" onclick="nextQ()" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result" id="resultScreen"></div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    tag: "Thinking Style",
+    text: "When you face a tough problem, what's your natural first move?",
+    options: [
+      { text: "Break it down into logical steps and figure out the pattern.", traits: { analytical: 3, creative: 0, social: 0, practical: 1, investigative: 2 } },
+      { text: "Brainstorm wildly — I like exploring ideas without boundaries first.", traits: { analytical: 0, creative: 3, social: 0, practical: 0, investigative: 1 } },
+      { text: "Talk it through with someone — discussion helps me think.", traits: { analytical: 0, creative: 0, social: 3, practical: 1, investigative: 0 } },
+      { text: "Jump straight in and try things — learn by doing.", traits: { analytical: 0, creative: 1, social: 0, practical: 3, investigative: 1 } },
+    ]
+  },
+  {
+    tag: "Energy Source",
+    text: "After a long exhausting week, what kind of activity genuinely recharges you?",
+    options: [
+      { text: "Solving puzzles, reading, coding, or anything that challenges my brain.", traits: { analytical: 3, creative: 1, social: 0, practical: 0, investigative: 2 } },
+      { text: "Making something — drawing, music, writing, cooking, building.", traits: { analytical: 0, creative: 3, social: 0, practical: 1, investigative: 0 } },
+      { text: "Hanging out with people, talking, laughing — social energy.", traits: { analytical: 0, creative: 0, social: 3, practical: 0, investigative: 0 } },
+      { text: "Being outdoors or doing something physical and hands-on.", traits: { analytical: 0, creative: 0, social: 0, practical: 3, investigative: 1 } },
+    ]
+  },
+  {
+    tag: "What Excites You",
+    text: "Which of these headlines would make you lean forward in your chair?",
+    options: [
+      { text: "\"Scientists discover a new fundamental particle that changes physics\"", traits: { analytical: 2, creative: 0, social: 0, practical: 0, investigative: 3 } },
+      { text: "\"This startup's design changed how millions of people behave\"", traits: { analytical: 0, creative: 2, social: 1, practical: 1, investigative: 1 } },
+      { text: "\"Doctor invents treatment that saves thousands of lives in rural India\"", traits: { analytical: 1, creative: 0, social: 2, practical: 2, investigative: 1 } },
+      { text: "\"Teen builds working robot from scrap — wins national award\"", traits: { analytical: 1, creative: 2, social: 0, practical: 3, investigative: 1 } },
+    ]
+  },
+  {
+    tag: "Work Style",
+    text: "What kind of work environment sounds most appealing to you long-term?",
+    options: [
+      { text: "A lab or research setting — deep focus, experiments, discovery.", traits: { analytical: 2, creative: 1, social: 0, practical: 0, investigative: 3 } },
+      { text: "A studio or open creative space — collaborating on cool projects.", traits: { analytical: 0, creative: 3, social: 1, practical: 0, investigative: 0 } },
+      { text: "A hospital, school, or anywhere I'm directly helping people.", traits: { analytical: 0, creative: 0, social: 3, practical: 1, investigative: 0 } },
+      { text: "A tech company or out in the field — building, fixing, making things.", traits: { analytical: 1, creative: 0, social: 0, practical: 3, investigative: 1 } },
+    ]
+  },
+  {
+    tag: "Values",
+    text: "What would make you feel like your career was truly meaningful?",
+    options: [
+      { text: "Expanding what humanity knows — contributing to science and knowledge.", traits: { analytical: 2, creative: 0, social: 0, practical: 0, investigative: 3 } },
+      { text: "Leaving something beautiful or impactful behind — art, design, story.", traits: { analytical: 0, creative: 3, social: 0, practical: 0, investigative: 1 } },
+      { text: "Improving people's lives directly — health, education, justice.", traits: { analytical: 0, creative: 0, social: 3, practical: 1, investigative: 1 } },
+      { text: "Building something big — a company, product, or system people rely on.", traits: { analytical: 1, creative: 1, social: 0, practical: 3, investigative: 0 } },
+    ]
+  },
+  {
+    tag: "School Subject",
+    text: "Imagine you're genuinely enjoying a class (rare, I know). Which subject is it?",
+    options: [
+      { text: "Mathematics or Physics — the elegance of how the universe works.", traits: { analytical: 3, creative: 0, social: 0, practical: 1, investigative: 2 } },
+      { text: "Biology or Chemistry — living systems, molecules, how life works.", traits: { analytical: 1, creative: 0, social: 1, practical: 0, investigative: 3 } },
+      { text: "Computer Science — writing code, building logic, making stuff work.", traits: { analytical: 2, creative: 1, social: 0, practical: 2, investigative: 1 } },
+      { text: "Art, Literature, or Philosophy — meaning, expression, ideas.", traits: { analytical: 0, creative: 3, social: 1, practical: 0, investigative: 1 } },
+    ]
+  },
+  {
+    tag: "Pressure Response",
+    text: "There's a major crisis — what's your role in the group?",
+    options: [
+      { text: "I figure out what's actually wrong — diagnose the root cause.", traits: { analytical: 3, creative: 0, social: 0, practical: 1, investigative: 2 } },
+      { text: "I come up with creative solutions nobody else thought of.", traits: { analytical: 0, creative: 3, social: 0, practical: 0, investigative: 1 } },
+      { text: "I keep people calm, coordinate, and make sure no one is left behind.", traits: { analytical: 0, creative: 0, social: 3, practical: 1, investigative: 0 } },
+      { text: "I start doing things — action over analysis, figure it out as we go.", traits: { analytical: 0, creative: 1, social: 0, practical: 3, investigative: 0 } },
+    ]
+  },
+  {
+    tag: "Risk & Stability",
+    text: "How do you feel about career risk and uncertainty?",
+    options: [
+      { text: "I want a stable, respected path — reliability matters more than adventure.", traits: { analytical: 1, creative: 0, social: 2, practical: 2, investigative: 0 } },
+      { text: "I love uncertainty — I want to build something nobody's done before.", traits: { analytical: 1, creative: 2, social: 0, practical: 2, investigative: 1 } },
+      { text: "I'm okay with some risk if the purpose is clear and important.", traits: { analytical: 1, creative: 1, social: 1, practical: 1, investigative: 1 } },
+      { text: "Risk doesn't bother me — I'd rather try and fail than wonder 'what if'.", traits: { analytical: 0, creative: 2, social: 0, practical: 2, investigative: 1 } },
+    ]
+  },
+  {
+    tag: "People vs Things",
+    text: "What gives you more satisfaction?",
+    options: [
+      { text: "Understanding how complex systems or machines work.", traits: { analytical: 2, creative: 0, social: 0, practical: 2, investigative: 2 } },
+      { text: "Creating something from nothing — writing, designing, coding, building.", traits: { analytical: 0, creative: 2, social: 0, practical: 2, investigative: 1 } },
+      { text: "Helping someone understand something or get through a hard time.", traits: { analytical: 0, creative: 0, social: 3, practical: 1, investigative: 0 } },
+      { text: "Figuring out why people think and behave the way they do.", traits: { analytical: 2, creative: 1, social: 2, practical: 0, investigative: 2 } },
+    ]
+  },
+  {
+    tag: "Imagined Day",
+    text: "Which of these imaginary workdays sounds like the best possible Thursday?",
+    options: [
+      { text: "Running experiments in a cutting-edge lab, analysing data, writing findings.", traits: { analytical: 2, creative: 0, social: 0, practical: 1, investigative: 3 } },
+      { text: "Designing a product with a small creative team, iterating on ideas.", traits: { analytical: 0, creative: 3, social: 1, practical: 1, investigative: 0 } },
+      { text: "Consulting patients or students — solving real human problems face to face.", traits: { analytical: 1, creative: 0, social: 3, practical: 1, investigative: 1 } },
+      { text: "Building and shipping something — code, hardware, a system — that just works.", traits: { analytical: 1, creative: 1, social: 0, practical: 3, investigative: 1 } },
+    ]
+  },
+  {
+    tag: "Learning Style",
+    text: "How do you most naturally learn something new?",
+    options: [
+      { text: "Read deeply, research thoroughly, understand the theory first.", traits: { analytical: 2, creative: 0, social: 0, practical: 0, investigative: 3 } },
+      { text: "Watch, sketch, or experiment — visualise and play with it.", traits: { analytical: 0, creative: 3, social: 0, practical: 1, investigative: 1 } },
+      { text: "Discuss it with others, ask questions, teach someone else.", traits: { analytical: 0, creative: 0, social: 3, practical: 0, investigative: 1 } },
+      { text: "Just start doing it and figure out what I need along the way.", traits: { analytical: 0, creative: 1, social: 0, practical: 3, investigative: 0 } },
+    ]
+  },
+  {
+    tag: "Future Vision",
+    text: "10 years from now, how do you hope people describe you?",
+    options: [
+      { text: "\"She/he really understands things at a deep level — brilliant.\"", traits: { analytical: 3, creative: 0, social: 0, practical: 0, investigative: 2 } },
+      { text: "\"She/he made something incredible — truly creative and original.\"", traits: { analytical: 0, creative: 3, social: 0, practical: 1, investigative: 0 } },
+      { text: "\"She/he genuinely made a difference in people's lives.\"", traits: { analytical: 0, creative: 0, social: 3, practical: 1, investigative: 0 } },
+      { text: "\"She/he built something real — a product, company, or system.\"", traits: { analytical: 0, creative: 1, social: 0, practical: 3, investigative: 1 } },
+    ]
+  },
+  {
+    tag: "Frustration Trigger",
+    text: "What would make you quietly miserable in a career?",
+    options: [
+      { text: "Doing the same routine task every day — no intellectual challenge.", traits: { analytical: 2, creative: 1, social: 0, practical: 0, investigative: 2 } },
+      { text: "Working in a rigid, corporate environment with no creative freedom.", traits: { analytical: 0, creative: 3, social: 0, practical: 0, investigative: 1 } },
+      { text: "Working alone all day with no human interaction or emotional meaning.", traits: { analytical: 0, creative: 0, social: 3, practical: 0, investigative: 0 } },
+      { text: "Sitting at a desk theorising all day with nothing tangible to show for it.", traits: { analytical: 0, creative: 0, social: 0, practical: 3, investigative: 0 } },
+    ]
+  },
+  {
+    tag: "Ethics & Impact",
+    text: "If you had unlimited resources, which problem would you most want to tackle?",
+    options: [
+      { text: "Climate change — understanding and reversing environmental collapse.", traits: { analytical: 2, creative: 1, social: 1, practical: 1, investigative: 2 } },
+      { text: "Mental health — making therapy and support accessible to everyone.", traits: { analytical: 1, creative: 1, social: 3, practical: 0, investigative: 1 } },
+      { text: "Technology gap — making AI, internet, and devices available to all.", traits: { analytical: 1, creative: 1, social: 1, practical: 2, investigative: 1 } },
+      { text: "Disease — finding cures for cancer, rare illnesses, pandemics.", traits: { analytical: 2, creative: 0, social: 1, practical: 1, investigative: 3 } },
+    ]
+  },
+  {
+    tag: "Final Instinct",
+    text: "Be honest — when you imagine your ideal self at work, the main feeling is:",
+    options: [
+      { text: "Deep flow — completely absorbed in figuring something complex out.", traits: { analytical: 3, creative: 0, social: 0, practical: 0, investigative: 2 } },
+      { text: "Creative thrill — something I made is making an impression on people.", traits: { analytical: 0, creative: 3, social: 1, practical: 0, investigative: 0 } },
+      { text: "Warm purpose — I can see my work changing someone's life directly.", traits: { analytical: 0, creative: 0, social: 3, practical: 1, investigative: 0 } },
+      { text: "Proud momentum — I shipped something real, and it works.", traits: { analytical: 0, creative: 1, social: 0, practical: 3, investigative: 1 } },
+    ]
+  },
+];
+
+const archetypes = {
+  analytical: {
+    emoji: "🔬",
+    title: "You Are: The Deep Thinker",
+    archetype: "The Analytical Mind",
+    description: "You're happiest when you're <strong>inside a complex problem</strong>, unravelling it layer by layer. You have a rare kind of patience for abstraction — you don't just want answers, you want to understand *why* the answer is what it is. You thrive where others feel overwhelmed by data or theory.",
+    careers: [
+      { icon: "🧠", name: "Data Science / AI & ML", desc: "Build systems that learn and make predictions. High demand, excellent pay, intellectually rich.", fit: "Strong fit" },
+      { icon: "📊", name: "Quantitative Finance", desc: "Use maths to model financial markets. IIMs, ISB, or CFA route. Rigorous and highly rewarding.", fit: "Strong fit" },
+      { icon: "⚛️", name: "Physics / Research", desc: "IISc, IIT research or CERN-level curiosity. Suits those who need to understand the universe.", fit: "Strong fit" },
+      { icon: "💻", name: "Software Engineering (Core)", desc: "Algorithms, systems, compilers. Not just coding — building the foundations others build on.", fit: "Great fit" },
+    ],
+    traits: [
+      { label: "Analytical Depth", pct: 92, color: "#7c6af7" },
+      { label: "Problem Solving", pct: 88, color: "#a09af7" },
+      { label: "Research Drive", pct: 80, color: "#6af7c2" },
+      { label: "Creative Thinking", pct: 45, color: "#f7c26a" },
+      { label: "People Orientation", pct: 30, color: "#f76a6a" },
+    ],
+    warning: "<strong>Watch out for:</strong> Career paths that look prestigious but have no intellectual depth — banking roles that are just Excel work, for example. Also, don't pick a field just because it's 'logical' for science stream. Your mind needs challenge, not just stability.",
+    exams: "JEE Advanced → IIT | KVPY → IISc | CMI/ISI for Maths | JAM for MSc",
+  },
+  investigative: {
+    emoji: "🧬",
+    title: "You Are: The Curious Explorer",
+    archetype: "The Scientific Investigator",
+    description: "You are driven by a burning need to <strong>know things deeply</strong> — especially in the natural world, living systems, or complex phenomena. You're the person who reads beyond the textbook, asks why things work the way they do, and finds genuine joy in discovery. Research and science are your natural habitat.",
+    careers: [
+      { icon: "🧬", name: "Medicine & Research (MBBS + MD)", desc: "India's most respected science path. Combines caring for people with deep scientific knowledge.", fit: "Strong fit" },
+      { icon: "🦠", name: "Biotechnology / Genomics", desc: "The frontier of 21st century science. CRISPR, gene therapy, synthetic biology. Wildly exciting.", fit: "Strong fit" },
+      { icon: "🔭", name: "Astrophysics / Space Science", desc: "ISRO, NASA internships, IIA. If you've ever stared at the night sky with wonder — this is real.", fit: "Great fit" },
+      { icon: "💊", name: "Pharmacy & Drug Discovery", desc: "Combine chemistry and biology to create medicines. Underrated and highly impactful.", fit: "Great fit" },
+    ],
+    traits: [
+      { label: "Scientific Curiosity", pct: 94, color: "#7c6af7" },
+      { label: "Research Drive", pct: 90, color: "#6af7c2" },
+      { label: "Analytical Depth", pct: 75, color: "#a09af7" },
+      { label: "Patience & Rigour", pct: 82, color: "#f7c26a" },
+      { label: "Creative Thinking", pct: 40, color: "#f76a6a" },
+    ],
+    warning: "<strong>Watch out for:</strong> Pure memorisation careers. You're built for discovery, not rote. Also, NEET prep is real — if medicine excites you, commit early and hard. Don't do it 'just to please parents' — make sure the curiosity is genuinely yours.",
+    exams: "NEET → MBBS | IISER Aptitude Test | JAM → MSc | JGEEBILS for Biomedical",
+  },
+  creative: {
+    emoji: "🎨",
+    title: "You Are: The Maker",
+    archetype: "The Creative Builder",
+    description: "You see the world differently — literally. Where others see information, you see <strong>patterns, aesthetics, and stories</strong>. You're energised by originality and quietly frustrated when you can't express ideas your way. Science gives you tools, but creativity is your engine. You're not an artist in the old-fashioned sense — you're someone who builds new things that feel meaningful.",
+    careers: [
+      { icon: "💡", name: "UX / Product Design", desc: "Design apps and products people love. India's most underrated high-paying creative career right now.", fit: "Strong fit" },
+      { icon: "🎬", name: "Science Communication / Media", desc: "Explain complex science in ways that change minds. YouTube, journalism, writing, documentary.", fit: "Strong fit" },
+      { icon: "🏗️", name: "Architecture", desc: "The intersection of engineering, art, and social impact. JEE Paper 2 (B.Arch) route.", fit: "Great fit" },
+      { icon: "🤖", name: "Creative Technology / AI Art", desc: "Build AI tools, generative art, games, or interactive experiences. Emerging and explosive.", fit: "Great fit" },
+    ],
+    traits: [
+      { label: "Creative Vision", pct: 93, color: "#f7c26a" },
+      { label: "Original Thinking", pct: 88, color: "#7c6af7" },
+      { label: "Aesthetic Sense", pct: 85, color: "#f76a6a" },
+      { label: "Analytical Depth", pct: 40, color: "#a09af7" },
+      { label: "People Skills", pct: 55, color: "#6af7c2" },
+    ],
+    warning: "<strong>Watch out for:</strong> Don't dismiss 'creative careers' as unstable just because relatives say so. Design, UX, and tech-creative roles pay extremely well in India and globally. But also — make sure you're being honest about your discipline. Creativity without consistent effort produces nothing.",
+    exams: "NID / NIFT entrance | JEE Paper 2 for B.Arch | CEED for M.Des | Portfolio-based admissions",
+  },
+  social: {
+    emoji: "🫂",
+    title: "You Are: The Connector",
+    archetype: "The People-Driven Healer",
+    description: "Your superpower is <strong>human connection</strong> — you read emotions, build trust easily, and genuinely care about the people around you. You're energised by helping others, and you feel most alive when your work has a visible human impact. Abstract work with no people in it quietly drains you.",
+    careers: [
+      { icon: "🩺", name: "Medicine (MBBS / BDS)", desc: "Direct patient care. NEET is the path. Hard to get in, but immensely fulfilling for this profile.", fit: "Strong fit" },
+      { icon: "🧠", name: "Psychology & Mental Health", desc: "Booming field in India. RCI-certified clinical psychology or counselling. Real, growing need.", fit: "Strong fit" },
+      { icon: "📚", name: "Education & EdTech", desc: "Teaching, curriculum design, or building the next BYJU's. India's education crisis needs people like you.", fit: "Great fit" },
+      { icon: "⚖️", name: "Public Health / Policy", desc: "Work on systems that affect millions — WHO, ICMR, government health policy. Deeply meaningful.", fit: "Great fit" },
+    ],
+    traits: [
+      { label: "Empathy", pct: 94, color: "#f76a6a" },
+      { label: "Communication", pct: 88, color: "#6af7c2" },
+      { label: "Human Impact Drive", pct: 91, color: "#7c6af7" },
+      { label: "Analytical Depth", pct: 45, color: "#a09af7" },
+      { label: "Creative Thinking", pct: 50, color: "#f7c26a" },
+    ],
+    warning: "<strong>Watch out for:</strong> Burnout is real for people with this profile — you care so much that you forget yourself. Build boundaries early. Also, don't confuse 'I like people' with 'I should be a doctor.' Make sure the clinical side genuinely interests you, not just the helping part.",
+    exams: "NEET → MBBS/BDS | RCI for Psychology | TISSNET for Social Work | UPSC for IAS/IFS",
+  },
+  practical: {
+    emoji: "⚙️",
+    title: "You Are: The Builder",
+    archetype: "The Hands-On Innovator",
+    description: "You're someone who <strong>makes things happen</strong> — not just talks about them. You're restless with pure theory and come alive when you're building, fixing, shipping, or running something real. You have natural entrepreneurial instincts, and you probably learn fastest by doing rather than reading.",
+    careers: [
+      { icon: "💻", name: "Software Engineering / Dev", desc: "Build apps, tools, systems. The most accessible high-paying career from science stream in India.", fit: "Strong fit" },
+      { icon: "🚀", name: "Entrepreneurship / Startups", desc: "Build your own thing. Science stream gives you a problem-solving edge most founders lack.", fit: "Strong fit" },
+      { icon: "🔧", name: "Mechanical / Civil Engineering", desc: "GATE + PSU or core engineering. Build bridges, machines, infrastructure. Real and lasting.", fit: "Great fit" },
+      { icon: "⚡", name: "Electrical / Electronics Engg.", desc: "VLSI, embedded systems, robotics. Increasingly critical with EV, IoT, and semiconductor boom.", fit: "Great fit" },
+    ],
+    traits: [
+      { label: "Action Orientation", pct: 93, color: "#6af7c2" },
+      { label: "Problem Solving", pct: 85, color: "#7c6af7" },
+      { label: "Entrepreneurial Drive", pct: 80, color: "#f7c26a" },
+      { label: "Research Patience", pct: 35, color: "#a09af7" },
+      { label: "People Orientation", pct: 50, color: "#f76a6a" },
+    ],
+    warning: "<strong>Watch out for:</strong> Don't get trapped in an engineering degree doing nothing for 4 years. People with your profile need side projects, internships, and real work from Day 1. Also — entrepreneurship sounds glamorous but needs serious skills. Build first, pitch later.",
+    exams: "JEE Main/Advanced → IIT/NIT | BITSAT → BITS | State CETs for Engineering",
+  },
+};
+
+let answers = [];
+let currentQ = 0;
+let traits = { analytical: 0, creative: 0, social: 0, practical: 0, investigative: 0 };
+
+function startQuiz() {
+  document.getElementById('introScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const letters = ['A', 'B', 'C', 'D'];
+
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('qTag').textContent = q.tag;
+  document.getElementById('qCounter').textContent = `Question ${currentQ + 1} of ${questions.length}`;
+  document.getElementById('progressBar').style.width = `${((currentQ) / questions.length) * 100}%`;
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (answers[currentQ] === i ? ' selected' : '');
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt.text}</span>`;
+    btn.onclick = () => selectOption(i);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('btnBack').style.display = currentQ === 0 ? 'none' : 'flex';
+  document.getElementById('btnNext').disabled = answers[currentQ] === undefined;
+  document.getElementById('btnNext').textContent = currentQ === questions.length - 1 ? 'See My Result →' : 'Next →';
+
+  // animate
+  const card = document.getElementById('qCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'fadeUp 0.35s ease both';
+}
+
+function selectOption(i) {
+  answers[currentQ] = i;
+  document.querySelectorAll('.option-btn').forEach((btn, idx) => {
+    btn.classList.toggle('selected', idx === i);
+  });
+  document.getElementById('btnNext').disabled = false;
+}
+
+function nextQ() {
+  if (answers[currentQ] === undefined) return;
+  if (currentQ < questions.length - 1) {
+    currentQ++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function prevQ() {
+  if (currentQ > 0) { currentQ--; renderQuestion(); }
+}
+
+function showResult() {
+  // Calculate traits
+  traits = { analytical: 0, creative: 0, social: 0, practical: 0, investigative: 0 };
+  answers.forEach((ans, qi) => {
+    const traitMap = questions[qi].options[ans].traits;
+    Object.keys(traitMap).forEach(k => { traits[k] += traitMap[k]; });
+  });
+
+  const top = Object.entries(traits).sort((a, b) => b[1] - a[1])[0][0];
+  const profile = archetypes[top];
+
+  document.getElementById('quizScreen').style.display = 'none';
+  const res = document.getElementById('resultScreen');
+  res.style.display = 'block';
+
+  const totalTraitScore = Object.values(traits).reduce((a, b) => a + b, 0);
+
+  res.innerHTML = `
+    <div class="result-header">
+      <span class="emoji">${profile.emoji}</span>
+      <h2>${profile.title}</h2>
+      <div class="archetype">${profile.archetype}</div>
+      <p>${profile.description}</p>
+    </div>
+
+    <div class="traits-section">
+      <h4>Your Trait Profile</h4>
+      <div class="trait-bars">
+        ${profile.traits.map(t => `
+          <div class="trait-row">
+            <span class="trait-label">${t.label}</span>
+            <div class="trait-bar-bg">
+              <div class="trait-bar-fill" style="width: 0%; background: ${t.color}" data-pct="${t.pct}"></div>
+            </div>
+            <span class="trait-pct">${t.pct}%</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <h4 style="font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px;">Careers That Match Your Profile</h4>
+
+    <div class="careers-grid">
+      ${profile.careers.map(c => `
+        <div class="career-card">
+          <span class="cc-icon">${c.icon}</span>
+          <h3>${c.name}</h3>
+          <p>${c.desc}</p>
+          <span class="fit-tag">${c.fit}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="warning-box">${profile.warning}</div>
+
+    <div class="traits-section" style="margin-bottom: 20px;">
+      <h4>Relevant Exams / Pathways for India</h4>
+      <p style="font-size: 14px; color: var(--muted); line-height: 1.7;">${profile.exams}</p>
+    </div>
+
+    <div class="warning-box" style="border-color: rgba(106,247,194,0.2); background: rgba(106,247,194,0.05);">
+      <strong style="color: var(--accent3);">Remember:</strong> This quiz reveals your <em>tendencies</em>, not your destiny. The best career is one where your natural wiring meets something you can keep learning forever. Explore, talk to people in these fields, and trust that finding your fit is a process — not a single decision.
+    </div>
+
+    <button class="retake-btn" onclick="retake()">↩ Retake the Quiz</button>
+  `;
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.trait-bar-fill').forEach(bar => {
+      bar.style.width = bar.dataset.pct + '%';
+    });
+  }, 300);
+}
+
+function retake() {
+  answers = [];
+  currentQ = 0;
+  traits = { analytical: 0, creative: 0, social: 0, practical: 0, investigative: 0 };
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'block';
+  renderQuestion();
+}
+</script>
+</body>
+</html>
